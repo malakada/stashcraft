@@ -1,0 +1,44 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.0.1.0</Version>
+    <AssemblyName>Stashcraft</AssemblyName>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+
+    <Name>Stashcraft</Name>
+    <Author>malakada</Author>
+    <Punchline>See what your stash can make, and what it's worth.</Punchline>
+    <Description>Reads what you have stored, checks market prices, and lists what you could craft and sell.</Description>
+    <RepoUrl>https://github.com/malakada/stashcraft</RepoUrl>
+    <Tags>crafting;inventory;market</Tags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Stashcraft.Core\Stashcraft.Core.csproj" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
+    <ProjectReference Include="..\Stashcraft.Infrastructure\Stashcraft.Infrastructure.csproj" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
+    <ProjectReference Include="..\..\tools\TokenGen\TokenGen.csproj" ReferenceOutputAssembly="false" OutputItemType="TokenGenTool" Private="false" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <InternalsVisibleTo Include="Stashcraft.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\assets\fonts\**\*" Link="Assets\Fonts\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TokensFile>$(MSBuildThisFileDirectory)..\..\docs\design\tokens.json</TokensFile>
+  </PropertyGroup>
+
+  <Target Name="GenerateTokens" AfterTargets="ResolveProjectReferences" BeforeTargets="CoreCompile">
+    <!-- Set here because the obj folder is not known until the SDK has loaded. -->
+    <PropertyGroup>
+      <GeneratedTokens>$(IntermediateOutputPath)Tokens.g.cs</GeneratedTokens>
+    </PropertyGroup>
+    <Exec Command="dotnet &quot;@(TokenGenTool)&quot; &quot;$(TokensFile)&quot; &quot;$(MSBuildProjectDirectory)\$(GeneratedTokens)&quot;" />
+    <ItemGroup>
+      <Compile Include="$(GeneratedTokens)" />
+      <FileWrites Include="$(GeneratedTokens)" />
+    </ItemGroup>
+  </Target>
+</Project>
