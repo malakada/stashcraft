@@ -6,19 +6,27 @@ namespace Stashcraft.UI.Fonts;
 internal enum TextStyle
 {
     Caption,
+    CaptionStrong,
     Control,
+    ControlStrong,
     Body,
+    BodyMedium,
     BodyStrong,
+    Lead,
+    StorageName,
+    Verdict,
+    Section,
     AppName,
     CraftName,
     RowProfit,
     OpenProfit,
+    Message,
     Heading,
     Welcome,
 }
 
 /// <summary>Every text style in the design, in one atlas that Dalamud rebuilds when the interface scale changes.</summary>
-internal sealed class FontBook : IDisposable
+internal sealed class FontBook : IFontSet, IDisposable
 {
     private const string Display = "bodoni-moda/BodoniModa-SemiBold.ttf";
     private const string Regular = "hanken-grotesk/HankenGrotesk-Regular.ttf";
@@ -29,13 +37,21 @@ internal sealed class FontBook : IDisposable
     private static readonly Dictionary<TextStyle, FontSpec> Specs = new()
     {
         [TextStyle.Caption] = new(Regular, Tokens.TextSize.Caption),
+        [TextStyle.CaptionStrong] = new(SemiBold, Tokens.TextSize.Caption),
         [TextStyle.Control] = new(Medium, Tokens.TextSize.Control),
-        [TextStyle.Body] = new(Regular, Tokens.TextSize.Body, ShowsItemNames: true),
-        [TextStyle.BodyStrong] = new(SemiBold, Tokens.TextSize.Body, ShowsItemNames: true),
+        [TextStyle.ControlStrong] = new(SemiBold, Tokens.TextSize.Control, ShowsItemNames: true),
+        [TextStyle.Body] = new(Regular, Tokens.TextSize.Body),
+        [TextStyle.BodyMedium] = new(Medium, Tokens.TextSize.Body, ShowsItemNames: true),
+        [TextStyle.BodyStrong] = new(SemiBold, Tokens.TextSize.Body),
+        [TextStyle.Lead] = new(Regular, Tokens.TextSize.Lead),
+        [TextStyle.StorageName] = new(SemiBold, Tokens.TextSize.StorageName),
+        [TextStyle.Verdict] = new(Display, Tokens.TextSize.Verdict),
+        [TextStyle.Section] = new(Display, Tokens.TextSize.Section),
         [TextStyle.AppName] = new(Display, Tokens.TextSize.AppName),
         [TextStyle.CraftName] = new(Display, Tokens.TextSize.CraftName, ShowsItemNames: true),
         [TextStyle.RowProfit] = new(Display, Tokens.TextSize.RowProfit),
         [TextStyle.OpenProfit] = new(Display, Tokens.TextSize.OpenProfit),
+        [TextStyle.Message] = new(Display, Tokens.TextSize.Message),
         [TextStyle.Heading] = new(Display, Tokens.TextSize.Heading),
         [TextStyle.Welcome] = new(Display, Tokens.TextSize.Welcome),
     };

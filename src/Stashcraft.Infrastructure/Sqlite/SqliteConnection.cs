@@ -21,6 +21,58 @@ public sealed class SqliteConnection : IDisposable
         }
     }
 
+    /// <summary>Runs one statement once for each set of values. Use it inside a transaction.</summary>
+    public void ExecuteMany(string sql, IEnumerable<object?[]> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+
+        sqlite3_stmt? statement = null;
+        try
+        {
+            foreach (var values in rows)
+            {
+                if (statement is null)
+                {
+                    statement = Prepare(sql, values);
+                }
+                else
+                {
+                    Check(raw.sqlite3_reset(statement));
+                    BindAll(statement, values);
+                }
+
+                while (Step(statement))
+                {
+                    // Nobody asked for the rows.
+                }
+            }
+        }
+        finally
+        {
+            statement?.Dispose();
+        }
+    }
+
+    /// <summary>Saves everything the work does, or nothing if it throws.</summary>
+    public void InTransaction(Action work)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+
+        Execute("BEGIN IMMEDIATE");
+        try
+        {
+            work();
+            Execute("COMMIT");
+        }
+        catch
+        {
+            // SQLite rolls back by itself after some errors, and a second rollback would hide the first error.
+            if (raw.sqlite3_get_autocommit(handle) == 0)
+                Execute("ROLLBACK");
+            throw;
+        }
+    }
+
     public IReadOnlyList<T> Query<T>(string sql, Func<SqliteRow, T> read, params ReadOnlySpan<object?> values)
     {
         ArgumentNullException.ThrowIfNull(read);
@@ -45,11 +97,7 @@ public sealed class SqliteConnection : IDisposable
         Check(raw.sqlite3_prepare_v2(handle, sql, out var statement));
         try
         {
-            if (raw.sqlite3_bind_parameter_count(statement) != values.Length)
-                throw new ArgumentException("The statement needs a different number of values.", nameof(values));
-
-            for (var i = 0; i < values.Length; i++)
-                Check(Bind(statement, i + 1, values[i]));
+            BindAll(statement, values);
             return statement;
         }
         catch
@@ -59,6 +107,15 @@ public sealed class SqliteConnection : IDisposable
         }
     }
 
+    private void BindAll(sqlite3_stmt statement, ReadOnlySpan<object?> values)
+    {
+        if (raw.sqlite3_bind_parameter_count(statement) != values.Length)
+            throw new ArgumentException("The statement needs a different number of values.", nameof(values));
+
+        for (var i = 0; i < values.Length; i++)
+            Check(Bind(statement, i + 1, values[i]));
+    }
+
     private static int Bind(sqlite3_stmt statement, int index, object? value) => value switch
     {
         null => raw.sqlite3_bind_null(statement, index),
@@ -66,6 +123,7 @@ public sealed class SqliteConnection : IDisposable
         int number => raw.sqlite3_bind_int(statement, index, number),
         uint number => raw.sqlite3_bind_int64(statement, index, number),
         long number => raw.sqlite3_bind_int64(statement, index, number),
+        ulong number => raw.sqlite3_bind_int64(statement, index, unchecked((long)number)),
         string text => raw.sqlite3_bind_text(statement, index, text),
         _ => throw new ArgumentException($"SQLite values can't be a {value.GetType().Name}.", nameof(value)),
     };

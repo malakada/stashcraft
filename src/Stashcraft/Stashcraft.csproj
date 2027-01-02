@@ -19,11 +19,13 @@
     <ProjectReference Include="..\Stashcraft.Infrastructure\Stashcraft.Infrastructure.csproj" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
     <ProjectReference Include="..\..\tools\TokenGen\TokenGen.csproj" ReferenceOutputAssembly="false" OutputItemType="TokenGenTool" Private="false" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageReference Include="KamiToolKit" Version="3.0.81" />
     <InternalsVisibleTo Include="Stashcraft.Tests" />
   </ItemGroup>
 
   <ItemGroup>
     <Content Include="..\..\assets\fonts\**\*" Link="Assets\Fonts\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\mascot\mascot-smirk-2-*.png;..\..\assets\mascot\mascot-puzzled-*.png" Link="Assets\Mascot\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <PropertyGroup>

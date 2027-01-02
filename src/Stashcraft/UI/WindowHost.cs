@@ -1,5 +1,6 @@
 using Dalamud.Game.Command;
 using Dalamud.Interface;
+using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
 
@@ -15,14 +16,16 @@ internal sealed class WindowHost : IDisposable
     private readonly Window mainWindow;
     private readonly WindowSystem windows = new("Stashcraft");
 
-    public WindowHost(IUiBuilder uiBuilder, ICommandManager commands, Window mainWindow)
+    public WindowHost(IUiBuilder uiBuilder, ICommandManager commands, Window mainWindow, params Window[] others)
     {
         this.uiBuilder = uiBuilder;
         this.commands = commands;
         this.mainWindow = mainWindow;
 
         windows.AddWindow(mainWindow);
-        uiBuilder.Draw += windows.Draw;
+        foreach (var window in others)
+            windows.AddWindow(window);
+        uiBuilder.Draw += Draw;
         uiBuilder.OpenMainUi += mainWindow.Toggle;
         commands.AddHandler(Command, new CommandInfo((_, _) => mainWindow.Toggle())
         {
@@ -34,7 +37,13 @@ internal sealed class WindowHost : IDisposable
     {
         commands.RemoveHandler(Command);
         uiBuilder.OpenMainUi -= mainWindow.Toggle;
-        uiBuilder.Draw -= windows.Draw;
+        uiBuilder.Draw -= Draw;
         windows.RemoveAllWindows();
+    }
+
+    private void Draw()
+    {
+        Theme.Scale = ImGuiHelpers.GlobalScale;
+        windows.Draw();
     }
 }
